@@ -91,7 +91,7 @@ jobs:
           echo "ASC Key ID que casa com o P8: $ASC_KEY_ID"
           cp ~/private_keys/AuthKey_probe.p8 ~/private_keys/AuthKey_${ASC_KEY_ID}.p8
           PROFILE_NAME=$(cat /tmp/profile_name.txt); export PROFILE_NAME
-          openssl pkcs12 -export -inkey /tmp/dist.key -in /tmp/dist.pem -out /tmp/dist.p12 -passout pass:actions
+          openssl pkcs12 -export -legacy -inkey /tmp/dist.key -in /tmp/dist.pem -out /tmp/dist.p12 -passout pass:actions
           security create-keychain -p actions build.keychain
           security list-keychains -d user -s build.keychain login.keychain
           security default-keychain -s build.keychain
