@@ -32,7 +32,42 @@ jobs:
         run: |
           mkdir -p ~/private_keys
           P8_BODY=$(printf '%b' "$ASC_KEY_P8" | grep -v 'PRIVATE KEY' | tr -d '[:space:]')
-          { echo '-----BEGIN PRIVATE KEY-----'; printf '%s\n' "$P8_BODY" | fold -w 64; echo '-----END PRIVATE KEY-----'; } > ~/private_keys/AuthKey_${ASC_KEY_ID}.p8
+          { echo '-----BEGIN PRIVATE KEY-----'; printf '%s\n' "$P8_BODY" | fold -w 64; echo '-----END PRIVATE KEY-----'; } > ~/private_keys/AuthKey_probe.p8
+          cat > /tmp/probe.py <<'PY'
+          import base64,json,os,subprocess,time,urllib.request,urllib.error,sys
+          def b64(x): return base64.urlsafe_b64encode(x).rstrip(b'=').decode()
+          key=os.path.expanduser('~/private_keys/AuthKey_probe.p8')
+          iss=os.environ['ASC_ISSUER_ID']
+          cands=[]
+          for k in [os.environ.get('ASC_KEY_ID',''),'33DG8Z27X5','AQPM35NUJH','V46569V25T']:
+              if k and k not in cands: cands.append(k)
+          for kid in cands:
+              now=int(time.time())
+              head=b64(json.dumps({'alg':'ES256','kid':kid,'typ':'JWT'},separators=(',',':')).encode())
+              pay=b64(json.dumps({'iss':iss,'iat':now,'exp':now+600,'aud':'appstoreconnect-v1'},separators=(',',':')).encode())
+              msg=f'{head}.{pay}'.encode()
+              open('/tmp/msg.txt','wb').write(msg)
+              subprocess.check_call(['openssl','dgst','-sha256','-sign',key,'-out','/tmp/sig.der','/tmp/msg.txt'])
+              der=open('/tmp/sig.der','rb').read()
+              i=2
+              if der[1]&0x80: i=2+(der[1]&0x7f)
+              vals=[]
+              for _ in range(2):
+                  ln=der[i+1]; v=der[i+2:i+2+ln]; i+=2+ln; vals.append(v.lstrip(b'\x00').rjust(32,b'\x00'))
+              tok=f"{head}.{pay}.{b64(vals[0]+vals[1])}"
+              req=urllib.request.Request('https://api.appstoreconnect.apple.com/v1/apps?limit=1',headers={'Authorization':f'Bearer {tok}'})
+              try:
+                  with urllib.request.urlopen(req) as r: code=r.status
+              except urllib.error.HTTPError as e: code=e.code
+              print(f'ASC auth probe kid={kid} http={code}',file=sys.stderr,flush=True)
+              if code==200:
+                  print(kid); sys.exit(0)
+          sys.exit(1)
+          PY
+          if ! CHOSEN=$(python3 /tmp/probe.py); then echo '::error::P8 nao autentica com nenhum Key ID ativo (401). Cole o .p8 correspondente a um dos IDs.'; exit 1; fi
+          echo "ASC Key ID que casa com o P8: $CHOSEN"
+          ASC_KEY_ID="$CHOSEN"
+          cp ~/private_keys/AuthKey_probe.p8 ~/private_keys/AuthKey_${ASC_KEY_ID}.p8
           xcodebuild -workspace ios/App/App.xcworkspace -scheme App -sdk iphoneos -configuration Release -archivePath build/App.xcarchive -allowProvisioningUpdates -authenticationKeyPath ~/private_keys/AuthKey_${ASC_KEY_ID}.p8 -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" DEVELOPMENT_TEAM="$TEAM_ID" CURRENT_PROJECT_VERSION=$(date +%Y%m%d%H%M) archive
           cat > ExportOptions.plist <<'PLIST'
           <?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>signingStyle</key><string>automatic</string></dict></plist>
