@@ -27,7 +27,7 @@ jobs:
       - name: Check signing secrets
         id: secrets
         run: |
-          if [ -n "$ASC_KEY_ID" ] && [ -n "$ASC_ISSUER_ID" ] && [ -n "$ASC_KEY_P8" ] && [ -n "$TEAM_ID" ]; then echo "ok=true" >> $GITHUB_OUTPUT; else echo "ok=false" >> $GITHUB_OUTPUT; echo "::warning::Secrets App Store Connect ausentes: build de teste OK, TestFlight pulado."; fi
+          if [ -n "$ASC_KEY_ID" ] && [ -n "$ASC_ISSUER_ID" ] && [ -n "$ASC_KEY_P8" ] && [ -n "$TEAM_ID" ]; then echo "ok=true" >> $GITHUB_OUTPUT; else echo "ok=false" >> $GITHUB_OUTPUT; echo "::warning::Secrets App Store Connect ausentes."; fi
       - name: Archive and upload TestFlight
         if: steps.secrets.outputs.ok == 'true'
         run: |
@@ -64,8 +64,8 @@ jobs:
               code,_=api('GET','/v1/apps?limit=1',k)
               print(f'ASC auth probe kid={k} http={code}',file=sys.stderr)
               if code==200: kid=k; break
-          if not kid: print('P8 nao autentica com nenhum Key ID ativo',file=sys.stderr); sys.exit(1)
-          print(kid,file=open('/tmp/kid.txt','w'))
+          if not kid: sys.exit(1)
+          open('/tmp/kid.txt','w').write(kid)
           subprocess.check_call(['openssl','req','-new','-newkey','rsa:2048','-nodes','-keyout','/tmp/dist.key','-out','/tmp/dist.csr','-subj','/CN=Local Business Score/O=Tiago Vasconcelos/C=BR'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
           csr=open('/tmp/dist.csr').read()
           code,resp=api('POST','/v1/certificates',kid,{'data':{'type':'certificates','attributes':{'certificateType':'IOS_DISTRIBUTION','csrContent':csr}}})
@@ -76,7 +76,7 @@ jobs:
           subprocess.check_call(['openssl','x509','-inform','DER','-in','/tmp/dist.cer','-out','/tmp/dist.pem'])
           q=urllib.parse.urlencode({'filter[identifier]':os.environ['BUNDLE_ID']})
           code,resp=api('GET',f'/v1/bundleIds?{q}',kid)
-          if code!=200 or not resp.get('data'): print(f'bundleId lookup http={code} {json.dumps(resp)[:1000]}',file=sys.stderr); sys.exit(1)
+          if code!=200 or not resp.get('data'): print(f'bundleId http={code}',file=sys.stderr); sys.exit(1)
           bid=resp['data'][0]['id']
           pname='LBS App Store GH '+time.strftime('%Y%m%d%H%M%S')
           code,resp=api('POST','/v1/profiles',kid,{'data':{'type':'profiles','attributes':{'name':pname,'profileType':'IOS_APP_STORE'},'relationships':{'bundleId':{'data':{'type':'bundleIds','id':bid}},'certificates':{'data':[{'type':'certificates','id':cert_id}]}}}})
@@ -92,7 +92,7 @@ jobs:
           ASC_KEY_ID=$(cat /tmp/kid.txt); export ASC_KEY_ID
           echo "ASC Key ID que casa com o P8: $ASC_KEY_ID"
           cp ~/private_keys/AuthKey_probe.p8 ~/private_keys/AuthKey_${ASC_KEY_ID}.p8
-          PROFILE_NAME=$(cat /tmp/profile_name.txt)
+          PROFILE_NAME=$(cat /tmp/profile_name.txt); export PROFILE_NAME
           security create-keychain -p actions build.keychain
           security default-keychain -s build.keychain
           security unlock-keychain -p actions build.keychain
@@ -101,8 +101,18 @@ jobs:
           security import /tmp/dist.pem -k build.keychain -T /usr/bin/codesign
           security set-key-partition-list -S apple-tool:,apple: -s -k actions build.keychain
           security find-identity -v -p codesigning build.keychain
-          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -sdk iphoneos -configuration Release -archivePath build/App.xcarchive DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Distribution" PROVISIONING_PROFILE_SPECIFIER="$PROFILE_NAME" CURRENT_PROJECT_VERSION=$(date +%Y%m%d%H%M) archive
+          python3 - <<'PY2'
+          import os,re
+          p='ios/App/App.xcodeproj/project.pbxproj'
+          s=open(p).read()
+          prof=os.environ['PROFILE_NAME']; team=os.environ['TEAM_ID']
+          s=s.replace('CODE_SIGN_STYLE = Automatic;','CODE_SIGN_STYLE = Manual;\n\t\t\t\tPROVISIONING_PROFILE_SPECIFIER = "'+prof+'";\n\t\t\t\tCODE_SIGN_IDENTITY = "iPhone Distribution";')
+          s=re.sub(r'DEVELOPMENT_TEAM = "[^"]*";','DEVELOPMENT_TEAM = '+team+';',s)
+          open(p,'w').write(s)
+          print('pbxproj signing patched')
+          PY2
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -sdk iphoneos -configuration Release -archivePath build/App.xcarchive CURRENT_PROJECT_VERSION=$(date +%Y%m%d%H%M) archive
           cat > ExportOptions.plist <<PLIST
-          <?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>signingStyle</key><string>manual</string><key>signingCertificate</key><string>Apple Distribution</string><key>teamID</key><string>$TEAM_ID</string><key>provisioningProfiles</key><dict><key>$BUNDLE_ID</key><string>$PROFILE_NAME</string></dict></dict></plist>
+          <?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>signingStyle</key><string>manual</string><key>signingCertificate</key><string>iPhone Distribution</string><key>teamID</key><string>$TEAM_ID</string><key>provisioningProfiles</key><dict><key>$BUNDLE_ID</key><string>$PROFILE_NAME</string></dict></dict></plist>
           PLIST
           xcodebuild -exportArchive -archivePath build/App.xcarchive -exportOptionsPlist ExportOptions.plist -exportPath build -allowProvisioningUpdates -authenticationKeyPath ~/private_keys/AuthKey_${ASC_KEY_ID}.p8 -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
