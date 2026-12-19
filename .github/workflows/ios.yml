@@ -31,8 +31,9 @@ jobs:
         if: steps.secrets.outputs.ok == 'true'
         run: |
           mkdir -p ~/private_keys
-          { echo '-----BEGIN PRIVATE KEY-----'; echo "$ASC_KEY_P8"; echo '-----END PRIVATE KEY-----'; } > ~/private_keys/AuthKey_${ASC_KEY_ID}.p8
-          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -sdk iphoneos -configuration Release -archivePath build/App.xcarchive -allowProvisioningUpdates -authenticationKeyPath ~/private_keys/AuthKey_${ASC_KEY_ID}.p8 -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" DEVELOPMENT_TEAM="$TEAM_ID" archive
+          P8_BODY=$(printf '%b' "$ASC_KEY_P8" | grep -v 'PRIVATE KEY' | tr -d '[:space:]')
+          { echo '-----BEGIN PRIVATE KEY-----'; printf '%s\n' "$P8_BODY" | fold -w 64; echo '-----END PRIVATE KEY-----'; } > ~/private_keys/AuthKey_${ASC_KEY_ID}.p8
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -sdk iphoneos -configuration Release -archivePath build/App.xcarchive -allowProvisioningUpdates -authenticationKeyPath ~/private_keys/AuthKey_${ASC_KEY_ID}.p8 -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" DEVELOPMENT_TEAM="$TEAM_ID" CURRENT_PROJECT_VERSION=$(date +%Y%m%d%H%M) archive
           cat > ExportOptions.plist <<'PLIST'
           <?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>signingStyle</key><string>automatic</string></dict></plist>
           PLIST
