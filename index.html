@@ -130,7 +130,8 @@ summary{font-weight:800;cursor:pointer;color:#475569}
   <section class="card" id="competitorsCard" style="margin-top:18px;display:none">
     <h2><span data-t="competitors">Competitors in</span> <span id="region2"></span></h2>
     <div id="list"></div>
-    <p class="note" data-t="demo">Demo estimate from the data you enter — not live Google data.</p>
+    <p class="note" id="compNote" data-t="demo">Demo estimate from the data you enter — not live Google data.</p>
+    <p class="note" id="geoCredit" style="display:none">Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noopener noreferrer">Geoapify</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors</p>
   </section>
 
   <section class="card" id="checkCard" style="margin-top:18px;display:none">
@@ -154,8 +155,8 @@ summary{font-weight:800;cursor:pointer;color:#475569}
 let lang='en', manualAdjust=false, searched=false, checksState=null, checksFor='', lastResult=null, lastSavedKey='';
 const $=id=>document.getElementById(id);
 const T={
-en:{regionLabel:'Your region',tag:'Profile score, competitors above you and average position — no profile connection needed.',step1:"Easy way: type the business name + city, then tap Search. That's it.",biz:'Business name',bizPh:'Ex.: Café Aroma',cat:'Category (type yours)',catPh:'Ex.: Pizzeria, Salon, Dentist…',genericCat:'Local business',region:'City / region',regionPh:'Ex.: São Paulo · Centro',rating:'Google rating',reviews:'Reviews',complete:'Profile completeness',search:'🔍 Search My Score',optional:'Optional: paste profile link / adjust numbers',linkLabel:'Profile link (optional, free — no API)',linkNote:'Only if you want. Name + city above already works without any link.',manualNote:'Manual check only. We do not connect to or access your Google profile.',scoreLabel:'PROFILE SCORE',empty:'Your result appears here after you tap Search.',avgPos:'Average position',above:'Competitors above',reviews2:'Reviews',complete2:'Profile complete',analysis:'📊 Analysis',competitors:'Competitors in',demo:'Demo estimate from the data you enter — not live Google data.',needBoth:'Type the business name and the city, then tap Search.',searchingFor:'Ready to search:',inWord:'in',saved:'Saved profile link:',great:'Excellent profile — top of your region!',good:'Good profile — close to the top 3.',mid:'Fair profile — reviews and photos can lift you.',low:'Weak profile — complete it to climb.',you:'you',checklist:'✅ What to improve',checkNote:'Tap what your profile already has. Your score updates right away.',tipsTitle:'💡 Practical tips',share:'📤 Share report',history:'🕘 Score history',historyNote:'Saved on this device only. Tap one to see it again.',clearHistory:'Clear history',copied:'Report copied. Paste it anywhere.',allDone:'All done — keep posting photos and answering reviews every week.',reportOf:'Local Business Score report',scoreWord:'Score',aboveWord:'competitors above',posWord:'average position'},
-pt:{regionLabel:'Sua região',tag:'Nota do perfil, concorrentes acima e posição média — sem conectar seu perfil.',step1:'Jeito fácil: digite nome do negócio + cidade e toque em Pesquisar. Só isso.',biz:'Nome do negócio',bizPh:'Ex.: Café Aroma',cat:'Categoria (digite a sua)',catPh:'Ex.: Pizzaria, Salão, Dentista…',genericCat:'Negócio local',region:'Cidade / região',regionPh:'Ex.: São Paulo · Centro',rating:'Nota no Google',reviews:'Avaliações',complete:'Perfil completo',search:'🔍 Pesquisar Minha Nota',optional:'Opcional: colar link do perfil / ajustar números',linkLabel:'Link do perfil (opcional, grátis — sem API)',linkNote:'Só se quiser. Nome + cidade acima já funciona sem link nenhum.',manualNote:'Conferência manual. Não conectamos nem acessamos seu perfil do Google.',scoreLabel:'NOTA DO PERFIL',empty:'Seu resultado aparece aqui depois de tocar em Pesquisar.',avgPos:'Posição média',above:'Concorrentes acima',reviews2:'Avaliações',complete2:'Perfil completo',analysis:'📊 Análise',competitors:'Concorrentes em',demo:'Estimativa demonstrativa com os dados digitados — não são dados ao vivo do Google.',needBoth:'Digite o nome do negócio e a cidade, depois toque em Pesquisar.',searchingFor:'Pronto para pesquisar:',inWord:'em',saved:'Link do perfil salvo:',great:'Perfil excelente — topo da sua região!',good:'Perfil bom — perto do top 3.',mid:'Perfil razoável — avaliações e fotos podem subir você.',low:'Perfil fraco — complete para subir.',you:'você',checklist:'✅ O que melhorar',checkNote:'Toque no que seu perfil já tem. A nota atualiza na hora.',tipsTitle:'💡 Dicas práticas',share:'📤 Compartilhar relatório',history:'🕘 Histórico da nota',historyNote:'Salvo só neste aparelho. Toque em um para ver de novo.',clearHistory:'Limpar histórico',copied:'Relatório copiado. Cole onde quiser.',allDone:'Tudo feito — continue postando fotos e respondendo avaliações toda semana.',reportOf:'Relatório Local Business Score',scoreWord:'Nota',aboveWord:'concorrentes acima',posWord:'posição média'}};
+en:{regionLabel:'Your region',tag:'Profile score, competitors above you and average position — no profile connection needed.',step1:"Easy way: type the business name + city, then tap Search. That's it.",biz:'Business name',bizPh:'Ex.: Café Aroma',cat:'Category (type yours)',catPh:'Ex.: Pizzeria, Salon, Dentist…',genericCat:'Local business',region:'City / region',regionPh:'Ex.: São Paulo · Centro',rating:'Your real rating (fill in)',reviews:'Your reviews count (fill in)',complete:'Profile completeness',search:'🔍 Search My Score',optional:'Optional: paste profile link / adjust numbers',linkLabel:'Profile link (optional, free — no API)',linkNote:'Only if you want. Name + city above already works without any link.',manualNote:'Manual check only. We do not connect to or access your Google profile.',scoreLabel:'PROFILE SCORE',empty:'Your result appears here after you tap Search.',avgPos:'Average position',above:'Competitors above',reviews2:'Reviews',complete2:'Profile complete',analysis:'📊 Analysis',competitors:'Competitors in',demo:'Demo estimate from the data you enter — not live Google data.',needBoth:'Type the business name and the city, then tap Search.',searchingFor:'Ready to search:',inWord:'in',saved:'Saved profile link:',great:'Excellent profile — top of your region!',good:'Good profile — close to the top 3.',mid:'Fair profile — reviews and photos can lift you.',low:'Weak profile — complete it to climb.',you:'you',checklist:'✅ What to improve',checkNote:'Tap what your profile already has. Your score updates right away.',tipsTitle:'💡 Practical tips',share:'📤 Share report',history:'🕘 Score history',historyNote:'Saved on this device only. Tap one to see it again.',clearHistory:'Clear history',copied:'Report copied. Paste it anywhere.',allDone:'All done — keep posting photos and answering reviews every week.',reportOf:'Local Business Score report',scoreWord:'Score',aboveWord:'competitors above',posWord:'average position',realNote:'Real nearby competitors (Geoapify/OpenStreetMap). Their scores are estimates — Geoapify has no Google rating/reviews. Your rating/reviews are the ones you fill in.',searchingReal:'Searching real competitors nearby…',estWord:'estimated score',kmWord:'km away',noReal:'No real competitors found nearby — showing estimate.',limitReached:'Daily limit reached: 5 searches per day. Come back tomorrow to search again.',searchesLeft:'searches left today'},
+pt:{regionLabel:'Sua região',tag:'Nota do perfil, concorrentes acima e posição média — sem conectar seu perfil.',step1:'Jeito fácil: digite nome do negócio + cidade e toque em Pesquisar. Só isso.',biz:'Nome do negócio',bizPh:'Ex.: Café Aroma',cat:'Categoria (digite a sua)',catPh:'Ex.: Pizzaria, Salão, Dentista…',genericCat:'Negócio local',region:'Cidade / região',regionPh:'Ex.: São Paulo · Centro',rating:'Sua nota real (preencha)',reviews:'Suas avaliações (preencha)',complete:'Perfil completo',search:'🔍 Pesquisar Minha Nota',optional:'Opcional: colar link do perfil / ajustar números',linkLabel:'Link do perfil (opcional, grátis — sem API)',linkNote:'Só se quiser. Nome + cidade acima já funciona sem link nenhum.',manualNote:'Conferência manual. Não conectamos nem acessamos seu perfil do Google.',scoreLabel:'NOTA DO PERFIL',empty:'Seu resultado aparece aqui depois de tocar em Pesquisar.',avgPos:'Posição média',above:'Concorrentes acima',reviews2:'Avaliações',complete2:'Perfil completo',analysis:'📊 Análise',competitors:'Concorrentes em',demo:'Estimativa demonstrativa com os dados digitados — não são dados ao vivo do Google.',needBoth:'Digite o nome do negócio e a cidade, depois toque em Pesquisar.',searchingFor:'Pronto para pesquisar:',inWord:'em',saved:'Link do perfil salvo:',great:'Perfil excelente — topo da sua região!',good:'Perfil bom — perto do top 3.',mid:'Perfil razoável — avaliações e fotos podem subir você.',low:'Perfil fraco — complete para subir.',you:'você',checklist:'✅ O que melhorar',checkNote:'Toque no que seu perfil já tem. A nota atualiza na hora.',tipsTitle:'💡 Dicas práticas',share:'📤 Compartilhar relatório',history:'🕘 Histórico da nota',historyNote:'Salvo só neste aparelho. Toque em um para ver de novo.',clearHistory:'Limpar histórico',copied:'Relatório copiado. Cole onde quiser.',allDone:'Tudo feito — continue postando fotos e respondendo avaliações toda semana.',reportOf:'Relatório Local Business Score',scoreWord:'Nota',aboveWord:'concorrentes acima',posWord:'posição média',realNote:'Concorrentes reais próximos (Geoapify/OpenStreetMap). A nota deles é estimativa — o Geoapify não tem nota/avaliações do Google. Sua nota/avaliações são as que você preenche.',searchingReal:'Buscando concorrentes reais próximos…',estWord:'nota estimada',kmWord:'km de distância',noReal:'Nenhum concorrente real encontrado perto — mostrando estimativa.',limitReached:'Limite diário atingido: 5 buscas por dia. Volte amanhã para pesquisar de novo.',searchesLeft:'buscas restantes hoje'}};
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return Math.abs(h)}
 function setLang(l){lang=l;document.documentElement.lang=l==='pt'?'pt-BR':'en';$('bEN').className=l==='en'?'on':'';$('bPT').className=l==='pt'?'on':'';document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[l][e.dataset.t]);document.querySelectorAll('[data-ph]').forEach(e=>e.placeholder=T[l][e.dataset.ph]);preview();if(searched)search(true);renderHistory()}
@@ -170,6 +171,113 @@ function seedNumbers(name,city,cat){
   const h=hash((name+'|'+city+'|'+cat).toLowerCase());
   return{rating:Math.round((3.8+(h%12)/10)*10)/10,reviews:40+(h%1760),complete:45+(h%54)};
 }
+
+/* ===== Geoapify (concorrentes reais) =====
+   PONTO ÚNICO DE CONFIGURAÇÃO: cole a chave entre as aspas abaixo.
+   Antes de publicar com chave: no painel Geoapify (MyProjects > API Keys),
+   restrinja a chave por HTTP referrer/origem permitidos:
+   tiagovasconcelosseo-lang.github.io e, para o app iOS (Capacitor),
+   capacitor://localhost — assim ninguém usa sua cota fora do app/site.
+   Sem chave, o app usa a estimativa atual (fallback), sem quebrar. */
+const GEOAPIFY_API_KEY='';
+const GEOAPIFY_RADIUS_M=5000;
+let searchSeq=0;
+const GEO_CATS=[
+ [/pizz/, 'catering.restaurant.pizza,catering.fast_food.pizza'],
+ [/cafe|café|coffee|padaria|bakery|confeitaria/, 'catering.cafe,commercial.food_and_drink.bakery'],
+ [/restaurante|restaurant|bar\b|boteco|lanchonete|fast.?food|hamburg|burger|sushi/, 'catering.restaurant,catering.bar,catering.fast_food'],
+ [/sal[aã]o|salon|beleza|beauty|cabelo|hair|barbearia|barber/, 'service.beauty.hairdresser'],
+ [/dentista|dentist|odonto/, 'healthcare.dentist'],
+ [/cl[ií]nica|clinic|sa[uú]de|health|m[eé]dico|doctor|hospital/, 'healthcare.clinic_or_praxis,healthcare.hospital'],
+ [/farm[aá]cia|pharmacy|drogaria/, 'healthcare.pharmacy'],
+ [/academia|gym|fitness|crossfit|pilates/, 'sport.fitness'],
+ [/hotel|pousada|hostel|motel/, 'accommodation.hotel,accommodation.guest_house,accommodation.hostel'],
+ [/mercado|market|supermercado|supermarket|mercearia/, 'commercial.supermarket,commercial.convenience'],
+ [/pet|veterin[aá]r/, 'pet.shop,pet.veterinary'],
+ [/oficina|mec[aâ]nica|auto|carro|borracharia/, 'service.vehicle.repair,service.vehicle'],
+ [/imobili[aá]ria|real estate|im[oó]veis/, 'office.estate_agent'],
+ [/advocacia|advogado|law|jur[ií]dico/, 'office.lawyer'],
+ [/loja|shop|store|com[eé]rcio|varejo/, 'commercial'],
+ [/escola|school|curso|educa/, 'education.school,education'],
+];
+function geoCategory(cat){
+  const c=cat.toLowerCase();
+  for(const [re,g] of GEO_CATS) if(re.test(c)) return g;
+  return '';
+}
+function normName(x){return x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()}
+async function geoFetch(url){
+  const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),8000);
+  try{const r=await fetch(url,{signal:ctl.signal});if(!r.ok)throw new Error(r.status);return await r.json()}
+  finally{clearTimeout(t)}
+}
+async function fetchRealCompetitors(name,city,cat){
+  if(!GEOAPIFY_API_KEY) return null;
+  const cats=geoCategory(cat);
+  if(!cats) return null;
+  const cacheKey='lbs-geo-'+normName(city)+'|'+cats;
+  try{
+    const cached=JSON.parse(localStorage.getItem(cacheKey)||'null');
+    if(cached&&Date.now()-cached.at<7*24*3600*1000) return cached.rows;
+  }catch(e){}
+  const langParam=lang==='pt'?'pt':'en';
+  const geo=await geoFetch('https://api.geoapify.com/v1/geocode/search?text='+encodeURIComponent(city)+'&limit=1&lang='+langParam+'&apiKey='+encodeURIComponent(GEOAPIFY_API_KEY));
+  const f=geo.features&&geo.features[0];
+  if(!f) return null;
+  const lon=f.properties.lon,lat=f.properties.lat;
+  const places=await geoFetch('https://api.geoapify.com/v2/places?categories='+encodeURIComponent(cats)+'&filter=circle:'+lon+','+lat+','+GEOAPIFY_RADIUS_M+'&bias=proximity:'+lon+','+lat+'&limit=20&lang='+langParam+'&apiKey='+encodeURIComponent(GEOAPIFY_API_KEY));
+  const own=normName(name),seen=new Set(),rows=[];
+  for(const feat of (places.features||[])){
+    const pr=feat.properties||{};
+    const nm=(pr.name||'').trim();
+    if(!nm) continue;
+    const nn=normName(nm);
+    if(seen.has(nn)||nn===own||nn.includes(own)||own.includes(nn)) continue;
+    seen.add(nn);
+    rows.push({n:nm,dist:typeof pr.distance==='number'?pr.distance:null,addr:pr.address_line2||pr.street||''});
+    if(rows.length>=5) break;
+  }
+  if(!rows.length) return null;
+  try{localStorage.setItem(cacheKey,JSON.stringify({at:Date.now(),rows}))}catch(e){}
+  return rows;
+}
+function renderRows(rows,score){
+  const aboveN=rows.filter(x=>!x.you&&x.sc>score).length;
+  const rank=rows.findIndex(x=>x.you)+1;
+  const avgPos='#'+(rank+0.2).toFixed(1);
+  $('pos').textContent=avgPos;$('above').textContent=aboveN;$('aPos').textContent=avgPos;
+  $('barPos').style.width=Math.max(8,100-aboveN*14)+'%';
+  $('list').innerHTML=rows.map((x,i)=>{
+    const sub=x.you?(x.rt+' ★ · '+x.rv+' reviews'):esc(T[lang].estWord)+(x.dist!=null?' · '+(x.dist/1000).toFixed(1)+' '+T[lang].kmWord:'')+(x.addr?' · '+esc(x.addr):'');
+    return '<div class="row '+(x.you?'you':'')+'"><span><b>'+(i+1)+'. '+esc(x.n)+'</b><br><small>'+sub+'</small></span><span class="pill">'+x.sc+'</span></div>';
+  }).join('');
+  if(lastResult){lastResult.aboveN=aboveN;lastResult.avgPos=avgPos}
+  return{aboveN,avgPos};
+}
+
+
+/* Limite: 5 buscas por dia por pessoa (contador no aparelho, data local).
+   Busca repetida igual no mesmo dia não conta de novo; ajustes internos
+   (checklist, sliders, idioma) não contam. Ao atingir 5, bloqueia antes
+   de qualquer chamada Geoapify. */
+const DAILY_SEARCH_LIMIT=5;
+function todayLocal(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function dailyState(){
+  try{
+    const st=JSON.parse(localStorage.getItem('lbs-daily-searches')||'null');
+    if(st&&st.date===todayLocal()) return st;
+  }catch(e){}
+  return{date:todayLocal(),count:0,queries:[]};
+}
+function registerSearch(queryKey){
+  const st=dailyState();
+  if(st.queries.includes(queryKey)) return{allowed:true,remaining:Math.max(0,DAILY_SEARCH_LIMIT-st.count),counted:false};
+  if(st.count>=DAILY_SEARCH_LIMIT) return{allowed:false,remaining:0,counted:false};
+  st.count++;st.queries.push(queryKey);
+  try{localStorage.setItem('lbs-daily-searches',JSON.stringify(st))}catch(e){}
+  return{allowed:true,remaining:DAILY_SEARCH_LIMIT-st.count,counted:true};
+}
+
 function search(keepScroll){
   const name=$('biz').value.trim(),city=$('region').value.trim(),cat=$('cat').value.trim()||T[lang].genericCat;
   if(!name||!city){
@@ -178,6 +286,16 @@ function search(keepScroll){
     if(!city)$('region').classList.add('err');
     (!name?$('biz'):$('region')).focus();
     return false;
+  }
+  let remainingToday=null;
+  if(!keepScroll){
+    const reg=registerSearch(normName(name)+'|'+normName(city)+'|'+normName(cat));
+    if(!reg.allowed){
+      $('error').textContent=T[lang].limitReached;$('error').style.display='block';
+      $('preview').textContent='0/5 · '+T[lang].searchesLeft+': 0';
+      return false;
+    }
+    remainingToday=reg.remaining;
   }
   searched=true;
   if(!manualAdjust){
@@ -216,8 +334,27 @@ function search(keepScroll){
   if(/^https?:\/\//i.test(link)){
     $('savedLink').innerHTML='<b>'+esc(T[lang].saved)+'</b> <a href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">'+esc(link)+'</a>';
   }else{$('savedLink').textContent=''}
-  $('list').innerHTML=rows.map((x,i)=>'<div class="row '+(x.you?'you':'')+'"><span><b>'+(i+1)+'. '+esc(x.n)+'</b><br><small>'+x.rt+' ★ · '+x.rv+' reviews</small></span><span class="pill">'+x.sc+'</span></div>').join('');
   lastResult={name,city,cat,score,aboveN,avgPos,r,rev,c};
+  renderRows(rows,score);
+  $('compNote').textContent=T[lang].demo;$('geoCredit').style.display='none';
+  const seq=++searchSeq;
+  const leftMsg=remainingToday!=null?(remainingToday+'/5 · '+T[lang].searchesLeft):null;
+  if(leftMsg&&!(GEOAPIFY_API_KEY&&geoCategory(cat)))$('preview').textContent=leftMsg;
+  if(GEOAPIFY_API_KEY&&geoCategory(cat)){
+    $('preview').textContent=T[lang].searchingReal;
+    fetchRealCompetitors(name,city,cat).then(real=>{
+      if(seq!==searchSeq) return;
+      $('preview').textContent=leftMsg||'';
+      if(!real||!real.length){$('compNote').textContent=T[lang].noReal;return}
+      const h2=hash((city+'|'+cat).toLowerCase());
+      let realRows=real.map((x,i)=>({n:x.n,dist:x.dist,addr:x.addr,sc:Math.max(35,Math.min(98,score+14-i*6+((h2>>i)%5)-2))}));
+      realRows.push({n:name+' ('+T[lang].you+')',sc:score,rt:r.toFixed(1),rv:rev,you:1});
+      realRows.sort((a,b)=>b.sc-a.sc);
+      renderRows(realRows,score);
+      $('compNote').textContent=T[lang].realNote;
+      $('geoCredit').style.display='block';
+    }).catch(()=>{if(seq===searchSeq){$('preview').textContent=leftMsg||'';$('compNote').textContent=T[lang].noReal}});
+  }
   $('checkCard').style.display='block';
   renderChecks();renderTips();
   if(!keepScroll)saveHistory(lastResult);
@@ -277,7 +414,7 @@ function renderHistory(){
 function loadHistory(i){
   const x=getHistory()[i];if(!x)return;
   $('biz').value=x.name;$('region').value=x.city;$('cat').value=x.cat||'';
-  manualAdjust=false;checksState=null;preview();search();
+  manualAdjust=false;checksState=null;preview();search(true);$('resultCard').scrollIntoView({behavior:'smooth',block:'center'});
 }
 function clearHistory(){try{localStorage.removeItem('lbs-history')}catch(e){}renderHistory()}
 async function shareReport(){
